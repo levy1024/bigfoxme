@@ -3,8 +3,8 @@ title: "我的 XGO-Duck 机器鸭终于运行起来了，并可以完成预置�
 published: 2026-11-18
 tags:
 - 机器人
-- Micro-Duck
 - XGO-Duck
+- MicroDuck
 - 机器鸭
 category: 机器人
 draft: false			# true=草稿不显示，false=公开
