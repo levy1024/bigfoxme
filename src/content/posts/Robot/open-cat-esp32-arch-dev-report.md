@@ -5,13 +5,24 @@ tags:
 - 机器人
 - OpenCat
 - ESP32
+- 机器狗
 category: 机器人
 draft: false			# true=草稿不显示，false=公开
 pinned: false		# true=置顶
 image: 
 ---
 
-内容来源于千问客户端，并使用了其 “深度调研” 的技能。
+OpenCat ESP32 是 Petoi 开源四足机器人框架的当前世代形态，硬件底座为 ESP32 双核的 BiBoard 控制板，配套机型为 Bittle X 与 Nybble Q。
+
+在之前的文章[《XGO-Duck 机器鸭：架构解剖、开发路径与进阶玩法》](#xgo-duck-arch-dev-report.md)中，我使用 AI 做了一份较为完整的关于 XGO-Duck 机器鸭的报告。最近我也发现了一个名为 OpenCat ESP32 的项目，它们有很多相似的地方，比如开源、低成本、桌面机器人、都使用了强化学习等。
+
+为了更全面的了解 OpenCat ESP32 项目，我使用了与上述文章用到的同样的提示词，让 AI 给我输出了这份文档。
+
+官网：[https://www.petoi.com/](https://www.petoi.com/)
+
+![petoi-opencat-main](/images/posts/robot/petoi-opencat-main.jpg)
+
+注：以下内容来源于千问桌面客户端，并使用了其 “深度调研” 的技能。
 
 内容覆盖项目定位与型号谱系、四层架构解剖与硬件规格对比、九步开发流程与五种编程入口、强化学习与 ROS、视觉、语音等进阶玩法、性能与成本核算，以及选型判断与风险清单。
 
@@ -24,7 +35,7 @@ image:
 
 ## 摘要
 
-OpenCat ESP32 是 Petoi 开源四足机器人框架的当前世代形态，硬件底座为 ESP32 双核的 BiBoard 控制板，配套机型为 Bittle X 与 Nybble Q。本报告从架构、开发流程与进阶玩法三条主线展开剖析。
+本报告从架构、开发流程与进阶玩法三条主线展开剖析。
 
 架构层面的核心结论是"责任隔离优于性能堆叠"。项目把四足机器人拆为大脑、小脑与脊髓、肌肉、骨骼四层，ESP32 只承担步态时序、舵机输出与跌倒反应这类硬实时任务，视觉、SLAM 与 AI 推理全部交给树莓派或 Jetson 协处理器，靠串口衔接。步态采取预存参数化关节角度帧加查表插值的方式，用存储换算力，获得完全可预测的执行时间，代价是失去任意姿态的连续可达性。从 NyBoard 的 2KB SRAM 到 BiBoard 的 520KB，内存扩张两个数量级，才是网络、语音与边缘推理得以共存的前提。
 

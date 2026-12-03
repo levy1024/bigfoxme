@@ -1,5 +1,5 @@
 ---
-title: " XGO-Duck 机器鸭：双核异构架构、标定驱动的开发路径与强化学习进阶"
+title: " XGO-Duck 机器鸭：架构解剖、开发路径与进阶玩法"
 published: 2026-11-28
 tags:
 - 机器人
@@ -12,9 +12,19 @@ pinned: false		# true=置顶
 image: 
 ---
 
-内容来源于千问客户端，并使用了其 “深度调研” 的技能。
+XGO-Duck 是陆吾智能基于 Pollen Robotics 的 MicroDuck 改造而成的开源桌面级双足机器人，定位是具身智能实验平台而非开箱即用的玩具。
 
-报告按架构解剖、开发路径、进阶玩法三个阶段展开，重点放在你这个平台与四足平台的结构差异上。
+在之前的文章[《我的 XGO-Duck 机器鸭终于运行起来了，并可以完成预置的大部分动作，其中遇到的问题，记录一下》](#xgo-duck-get-started-record.md)中，记录了机器鸭基本运行起来的过程，那是对照官网上的上手步骤，一步步傻瓜式地照葫芦画瓢出来的。而对整个项目的全貌以及技术性问题，是完全没有了解。
+
+后续如果要进一步解决遇到的问题、尝试更多玩法，我需要知道关于项目的更多的东西。于是，我便让 AI 给我输出了这份文档。
+
+XGO-Duck 官网：[https://www.xgorobot.com/duck.html](https://www.xgorobot.com/duck.html)  
+
+![xgo-duck-main](/images/posts/robot/xgo-duck-main.jpg)
+
+注：以下内容来源于千问桌面客户端，并使用了其 “深度调研” 的技能。
+
+报告按架构解剖、开发路径、进阶玩法三个阶段展开，重点放在这个平台与四足平台的结构差异上。
 
 核心信息：
 
@@ -26,7 +36,7 @@ image:
 
 ## 摘要
 
-XGO-Duck 是陆吾智能基于 Pollen Robotics 的 MicroDuck 改造而成的开源桌面级双足机器人，定位是具身智能实验平台而非开箱即用的玩具。本报告从架构、开发路径与进阶玩法三条主线展开。
+本报告从架构、开发路径与进阶玩法三条主线展开。
 
 架构上的核心判断是"频率解耦优于单芯片集成"。平台采用上位机推理加下位机实时控制的双核异构结构，Linux 端以 50Hz 跑 ONNX 策略，STM32U585 以 100Hz 执行舵机总线读写与 IMU 采集，两者通过 Arduino Bridge 衔接。这样做的原因不是控制频率越高越好，而是控制周期必须确定：策略推理耗时浮动会让关节指令时间戳抖动，直接破坏双足动态平衡。15 个 HD1910M 串口总线舵机带磁编码反馈，扭矩 12 kg·cm，策略只输出 14 个运动关节角度，嘴部 ID34 单独做表情。
 
@@ -61,7 +71,7 @@ XGO-Duck 的独特之处在于它把"强化学习论文里的双足策略"压缩
 | 路线 | 核心配置 | 成本 | 适用场景 |
 | :--- | :--- | :--- | :--- |
 | 官方基础电子套件 | Arduino UNO Q 主控、15 个 HD1910M 舵机、结构件，不含音视频与 ToF | 2,328 元[xgorobot.com](https://www.xgorobot.com/duck.html) | 需要官方运行时与训练栈完整支持 |
-| 选配加装 | 200 万像素 1080P 摄像头、麦克风、双扬声器、VL53L5CX ToF | 未公开定价 | 需要网页视频流、语音交互、限速避障[xgorobot.com](https://wiki.xgorobot.com/xgo/kb/xgo-duck/duck-overview) |
+| 选配加装 | 200 万像素 1080P 摄像头、麦克风、双扬声器、VL53L5CX ToF | 349 元（官方淘宝店铺） | 需要网页视频流、语音交互、限速避障[xgorobot.com](https://wiki.xgorobot.com/xgo/kb/xgo-duck/duck-overview) |
 | 社区复刻 EasyDuck | 泰山派 1M（RK3566）主控、LSM6DSV16X IMU、HD-1910-C001 舵机 | 整机约 1,500 元[oshwhub.com](https://oshwhub.com/li-chuang-kai-fa-ban/project_xyaqiktm) | Arduino UNO Q 缺货或压缩预算 |
 
 三条路线的差价不在执行器，而在主控与通信架构。官方路线买的是 Arduino UNO Q 的 Bridge 机制与官方运行时的一致性，EasyDuck 用泰山派直接串口与 I²C 连接外设，省掉了 Bridge 这一层[oshwhub.com](https://oshwhub.com/li-chuang-kai-fa-ban/project_xyaqiktm)。省下的钱对应的是适配工作量：EasyDuck 需要自行处理通信层，虽然社区已经整理了包含网页控制、手柄操作、音效与部署工具的软件包，并可直接复用 XGO-Duck 的训练模型[oshwhub.com](https://oshwhub.com/li-chuang-kai-fa-ban/project_xyaqiktm)，但问题排查时你面对的是两套代码的交叉地带，而不是单一官方支持面。
