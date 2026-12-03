@@ -14,7 +14,7 @@ image:
 
 OpenCat ESP32 是 Petoi 开源四足机器人框架的当前世代形态，硬件底座为 ESP32 双核的 BiBoard 控制板，配套机型为 Bittle X 与 Nybble Q。
 
-在之前的文章[《XGO-Duck 机器鸭：架构解剖、开发路径与进阶玩法》](#xgo-duck-arch-dev-report.md)中，我使用 AI 做了一份较为完整的关于 XGO-Duck 机器鸭的报告。最近我也发现了一个名为 OpenCat ESP32 的项目，它们有很多相似的地方，比如开源、低成本、桌面机器人、都使用了强化学习等。
+在之前的文章[《XGO-Duck 机器鸭：架构解剖、开发路径与进阶玩法》](#post:xgo-duck-arch-dev-report)中，我使用 AI 做了一份较为完整的关于 XGO-Duck 机器鸭的报告。最近我也发现了一个名为 OpenCat ESP32 的项目，它们有很多相似的地方，比如开源、低成本、桌面机器人、都使用了强化学习等。
 
 为了更全面的了解 OpenCat ESP32 项目，我使用了与上述文章用到的同样的提示词，让 AI 给我输出了这份文档。
 
