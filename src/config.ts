@@ -18,10 +18,10 @@ export const noticeConfig: NoticeConfig = {
 
 export const siteConfig: SiteConfig = {
 	title: "程序员大狐狸",
-	subtitle: "嵌入式 · AI · 智能硬件",
-	description: "嵌入式 · AI · 智能硬件",
+	subtitle: "嵌入式 · AI · 机器人",
+	description: "嵌入式 · AI · 机器人",
 
-	keywords: ["程序员大狐狸", "嵌入式", "AI", "智能硬件", "Vibe Coding", "AI Coding", "端侧 AI","氛围编程"],
+	keywords: ["程序员大狐狸", "嵌入式", "AI", "机器人", "Vibe Coding", "AI Coding", "端侧 AI","氛围编程"],
 	lang: "zh_CN", // 'en', 'zh_CN', 'zh_TW', 'ja', 'ko', 'es', 'th'
 	themeColor: {
 		hue: 260, // 蓝色系
@@ -111,7 +111,7 @@ export const navBarConfig: NavBarConfig = {
 export const profileConfig: ProfileConfig = {
 	avatar: "/avatar-112.jpg", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
 	name: "程序员大狐狸",
-	bio: "https://bigfox.me<br>嵌入式 · AI · 智能硬件",
+	bio: "https://bigfox.me<br>嵌入式 · AI · 机器人",
 	links: [
 		{
 			name: "微信",

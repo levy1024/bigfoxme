@@ -1,6 +1,6 @@
 # 程序员大狐狸 · 博客源码
 
-> [bigfox.me](https://bigfox.me) 的源码 —— 基于 [Fuwari](https://github.com/saicaca/fuwari) 深度二次开发的个人技术博客，记录**嵌入式 · AI · 智能硬件**。
+> [bigfox.me](https://bigfox.me) 的源码 —— 基于 [Fuwari](https://github.com/saicaca/fuwari) 深度二次开发的个人技术博客，记录**嵌入式 · AI · 机器人**。
 
 ## ✨ 特性
 
