@@ -1,10 +1,20 @@
 {
 	"name": "bigfoxme",
 	"compatibility_date": "2025-08-11",
+	// 访问计数器 API（GET/POST /api/visit），其余路径优先由静态资源处理
+	"main": "worker/index.js",
 	"assets": {
 		"directory": "./dist",
+		// Worker 里用 env.ASSETS.fetch() 兜底静态资源与 404 页面
+		"binding": "ASSETS",
 		"not_found_handling": "404-page",
 		// 与 Astro 的 trailingSlash: "always" 对齐：/foo → 307 /foo/，目录索引按 /foo/ 提供
 		"html_handling": "auto-trailing-slash"
-	}
+	},
+	"kv_namespaces": [
+		{
+			"binding": "VISITS",
+			"id": "34631dea2e1b494d9168d34c11d1581b"
+		}
+	]
 }

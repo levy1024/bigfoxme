@@ -1,0 +1,87 @@
+---
+import { Icon } from "astro-icon/components";
+---
+
+<div id="visit-counter" class="card-base hidden p-3 border border-black/10 dark:border-white/10">
+	<div class="mb-2.5 flex items-center justify-between">
+		<span class="text-sm font-semibold text-black/80 dark:text-white/80">访问统计</span>
+	</div>
+	<div class="grid grid-cols-2">
+		<div class="text-center">
+			<div class="text-xs mb-1 flex items-center justify-center gap-1 text-neutral-600 dark:text-neutral-400">
+				<Icon name="material-symbols:calendar-today-outline-rounded" class="text-base"></Icon>
+				<span class="text-xs">今日访问</span>
+			</div>
+			<div id="visit-today" class="font-bold text-lg text-neutral-700 dark:text-neutral-300">—</div>
+		</div>
+		<div class="text-center border-l border-neutral-300 dark:border-neutral-700">
+			<div class="text-xs mb-1 flex items-center justify-center gap-1 text-neutral-600 dark:text-neutral-400">
+				<Icon name="material-symbols:visibility-outline-rounded" class="text-base"></Icon>
+				<span class="text-xs">总访问</span>
+			</div>
+			<div id="visit-total" class="font-bold text-lg text-neutral-700 dark:text-neutral-300">—</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	const card = document.getElementById("visit-counter");
+	const todayEl = document.getElementById("visit-today");
+	const totalEl = document.getElementById("visit-total");
+	const STORAGE_KEY = "bigfox-visit-day";
+
+	function beijingDay() {
+		try {
+			return new Intl.DateTimeFormat("en-CA", {
+				timeZone: "Asia/Shanghai",
+			}).format(new Date());
+		} catch {
+			return new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
+		}
+	}
+
+	let storage = null;
+	try {
+		storage = window.localStorage;
+	} catch {
+		// 隐私模式等场景，无法使用本地存储
+	}
+
+	const day = beijingDay();
+	// 已有记录（或无法使用本地存储）时只读取不计数
+	let alreadyCounted = true;
+	if (storage) {
+		try {
+			alreadyCounted = storage.getItem(STORAGE_KEY) === day;
+		} catch {
+			alreadyCounted = true;
+		}
+	}
+
+	if (card && todayEl && totalEl) {
+		fetch("/api/visit", {
+			method: alreadyCounted ? "GET" : "POST",
+			headers: alreadyCounted ? undefined : { "x-visit-counter": "1" },
+			cache: "no-store",
+		})
+			.then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+			.then((data) => {
+				if (!Number.isFinite(data.today) || !Number.isFinite(data.total)) {
+					throw new Error("bad payload");
+				}
+				todayEl.textContent = data.today.toLocaleString("zh-CN");
+				totalEl.textContent = data.total.toLocaleString("zh-CN");
+				card.classList.remove("hidden");
+				if (!alreadyCounted && storage) {
+					try {
+						storage.setItem(STORAGE_KEY, day);
+					} catch {
+						// 写入失败不影响展示
+					}
+				}
+			})
+			.catch(() => {
+				// 接口不可用（例如 astro dev 环境）时保持隐藏
+			});
+	}
+</script>
