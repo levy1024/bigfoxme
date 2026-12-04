@@ -2,8 +2,10 @@
  * 访问计数器 Worker
  *
  * 路由（其余请求全部交给静态资源）：
- *   GET  /api/visit  → 读取计数，不增加
- *   POST /api/visit  → 计数 +1 后返回（需带 x-visit-counter 头，只接受同源）
+ *   GET  /api/visit.json  → 读取计数，不增加
+ *   POST /api/visit.json  → 计数 +1 后返回（需带 x-visit-counter 头，只接受同源）
+ *   （兼容旧路径 /api/visit；路径带 .json 后缀是为了让 astro dev 的
+ *     trailingSlash: "always" 中间件放行，本地才能代理到线上。）
  *
  * KV 结构（binding: VISITS）：
  *   total              → 累计访问人次
@@ -47,7 +49,7 @@ export default {
 	async fetch(request, env, ctx) {
 		const url = new URL(request.url);
 
-		if (url.pathname !== "/api/visit") {
+		if (url.pathname !== "/api/visit.json" && url.pathname !== "/api/visit") {
 			return env.ASSETS.fetch(request);
 		}
 

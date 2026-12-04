@@ -48,9 +48,9 @@ import { Icon } from "astro-icon/components";
 	}
 
 	const day = beijingDay();
-	// 已有记录（或无法使用本地存储）时只读取不计数
+	// 本地开发（astro dev）经 vite 代理只读取线上计数，不写；已有记录或无法使用本地存储时同样只读
 	let alreadyCounted = true;
-	if (storage) {
+	if (!import.meta.env.DEV && storage) {
 		try {
 			alreadyCounted = storage.getItem(STORAGE_KEY) === day;
 		} catch {
@@ -59,7 +59,7 @@ import { Icon } from "astro-icon/components";
 	}
 
 	if (card && todayEl && totalEl) {
-		fetch("/api/visit", {
+		fetch("/api/visit.json", {
 			method: alreadyCounted ? "GET" : "POST",
 			headers: alreadyCounted ? undefined : { "x-visit-counter": "1" },
 			cache: "no-store",

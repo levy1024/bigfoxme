@@ -231,6 +231,39 @@ export default defineConfig({
 		assetsInclude: ["**/*.amr"],
 		plugins: [
 			{
+				// astro dev 里没有 Worker：把访问统计接口代理到线上只读，
+				// 这样本地侧栏也能显示真实数字（客户端在 dev 下只 GET、不计数）。
+				// 必须用中间件直接挂到最前，vite.server.proxy 会被 Astro 的 dev 路由抢先 404。
+				name: "dev-visit-api-proxy",
+				apply: "serve",
+				configureServer(server) {
+					// 直接 unshift 到中间件栈最前，避免被 Astro 的 dev 路由处理抢先；
+					// 路径带 .json 后缀，Astro 的 trailingSlash(always) 中间件才会放行。
+					server.middlewares.stack.unshift({
+						route: "",
+						handle(req, res, next) {
+							if (!req.url || !req.url.startsWith("/api/visit.json")) return next();
+							fetch(`https://bigfox.me${req.url}`, { cache: "no-store" })
+								.then(async (upstream) => {
+									res.writeHead(upstream.status, {
+										"content-type":
+											upstream.headers.get("content-type") ||
+											"application/json; charset=utf-8",
+										"cache-control": "no-store",
+									});
+									res.end(Buffer.from(await upstream.arrayBuffer()));
+								})
+								.catch(() => {
+									res.writeHead(502, {
+										"content-type": "text/plain; charset=utf-8",
+									});
+									res.end("dev visit proxy error");
+								});
+						},
+					});
+				},
+			},
+			{
 				name: "ignore-canvas-and-attachments",
 				load(id) {
 					if (id.endsWith(".canvas")) return "export default {}";
