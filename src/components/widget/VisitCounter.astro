@@ -2,30 +2,26 @@
 import { Icon } from "astro-icon/components";
 ---
 
-<div id="visit-counter" class="card-base hidden p-3 border border-black/10 dark:border-white/10">
-	<div class="mb-2.5 flex items-center justify-between">
-		<span class="text-sm font-semibold text-black/80 dark:text-white/80">访问统计</span>
+<!-- 访问统计行：嵌入 Profile 卡片，位于「文章数 / 总字数」下方 -->
+<div id="visit-counter" class="grid grid-cols-2 mt-3 pt-3 border-t border-neutral-300 dark:border-neutral-700">
+	<div class="text-center">
+		<div class="text-xs mb-1 flex items-center justify-center gap-1 text-neutral-600 dark:text-neutral-400">
+			<Icon name="material-symbols:calendar-today-outline-rounded" class="text-base"></Icon>
+			<span class="text-xs">今日访问</span>
+		</div>
+		<div id="visit-today" class="font-bold text-lg text-neutral-700 dark:text-neutral-300">—</div>
 	</div>
-	<div class="grid grid-cols-2">
-		<div class="text-center">
-			<div class="text-xs mb-1 flex items-center justify-center gap-1 text-neutral-600 dark:text-neutral-400">
-				<Icon name="material-symbols:calendar-today-outline-rounded" class="text-base"></Icon>
-				<span class="text-xs">今日访问</span>
-			</div>
-			<div id="visit-today" class="font-bold text-lg text-neutral-700 dark:text-neutral-300">—</div>
+	<div class="text-center border-l border-neutral-300 dark:border-neutral-700">
+		<div class="text-xs mb-1 flex items-center justify-center gap-1 text-neutral-600 dark:text-neutral-400">
+			<Icon name="material-symbols:visibility-outline-rounded" class="text-base"></Icon>
+			<span class="text-xs">总访问</span>
 		</div>
-		<div class="text-center border-l border-neutral-300 dark:border-neutral-700">
-			<div class="text-xs mb-1 flex items-center justify-center gap-1 text-neutral-600 dark:text-neutral-400">
-				<Icon name="material-symbols:visibility-outline-rounded" class="text-base"></Icon>
-				<span class="text-xs">总访问</span>
-			</div>
-			<div id="visit-total" class="font-bold text-lg text-neutral-700 dark:text-neutral-300">—</div>
-		</div>
+		<div id="visit-total" class="font-bold text-lg text-neutral-700 dark:text-neutral-300">—</div>
 	</div>
 </div>
 
 <script>
-	const card = document.getElementById("visit-counter");
+	const counterEl = document.getElementById("visit-counter");
 	const todayEl = document.getElementById("visit-today");
 	const totalEl = document.getElementById("visit-total");
 	const STORAGE_KEY = "bigfox-visit-day";
@@ -58,7 +54,7 @@ import { Icon } from "astro-icon/components";
 		}
 	}
 
-	if (card && todayEl && totalEl) {
+	if (counterEl && todayEl && totalEl) {
 		fetch("/api/visit.json", {
 			method: alreadyCounted ? "GET" : "POST",
 			headers: alreadyCounted ? undefined : { "x-visit-counter": "1" },
@@ -71,7 +67,6 @@ import { Icon } from "astro-icon/components";
 				}
 				todayEl.textContent = data.today.toLocaleString("zh-CN");
 				totalEl.textContent = data.total.toLocaleString("zh-CN");
-				card.classList.remove("hidden");
 				if (!alreadyCounted && storage) {
 					try {
 						storage.setItem(STORAGE_KEY, day);
@@ -81,7 +76,8 @@ import { Icon } from "astro-icon/components";
 				}
 			})
 			.catch(() => {
-				// 接口不可用（例如 astro dev 环境）时保持隐藏
+				// 接口不可用（如离线）时整行隐藏，避免残留占位符
+				counterEl.classList.add("hidden");
 			});
 	}
 </script>

@@ -3,6 +3,7 @@ import { getSortedPosts } from "@utils/content-utils";
 import { render } from "astro:content";
 import { Icon } from "astro-icon/components";
 import { profileConfig, siteConfig } from "../../config";
+import VisitCounter from "./VisitCounter.astro";
 
 const config = profileConfig;
 const posts = await getSortedPosts();
@@ -61,6 +62,9 @@ for (const post of posts) {
                 </div>
             </div>
         </div>
+
+        <!-- 今日/总访问统计 -->
+        <VisitCounter></VisitCounter>
     </div>
 </div>
 </div>

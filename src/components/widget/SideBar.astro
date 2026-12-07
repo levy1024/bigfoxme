@@ -6,7 +6,6 @@ import CategoryList from "./CategoryList.astro";
 import Profile from "./Profile.astro";
 import TagList from "./TagList.astro";
 import VideoDecoration from "./VideoDecoration.astro";
-import VisitCounter from "./VisitCounter.astro";
 
 interface Props {
 	class?: string;
@@ -18,7 +17,6 @@ const className = Astro.props.class;
 <div id="sidebar" class:list={[className, "w-full"]}>
     <div class="flex flex-col w-full gap-4 mb-4">
         <Profile></Profile>
-        <VisitCounter></VisitCounter>
         <VideoDecoration></VideoDecoration>
         <AISearch></AISearch>
         <CategoryList></CategoryList>
