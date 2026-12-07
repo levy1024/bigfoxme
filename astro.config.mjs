@@ -242,7 +242,13 @@ export default defineConfig({
 					server.middlewares.stack.unshift({
 						route: "",
 						handle(req, res, next) {
-							if (!req.url || !req.url.startsWith("/api/visit.json")) return next();
+							const pathname = req.url ? req.url.split("?")[0] : "";
+							if (
+								pathname !== "/api/visit.json" &&
+								pathname !== "/api/views.json"
+							) {
+								return next();
+							}
 							fetch(`https://bigfox.me${req.url}`, { cache: "no-store" })
 								.then(async (upstream) => {
 									res.writeHead(upstream.status, {

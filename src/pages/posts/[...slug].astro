@@ -81,6 +81,8 @@ const jsonLd = {
                         category={entry.data.category}
                         words={remarkPluginFrontmatter.words}
                         minutes={remarkPluginFrontmatter.minutes}
+                        slug={entry.id}
+                        countView={true}
                 ></PostMetadata>
                 {!entry.data.image && <div class="border-[var(--line-divider)] border-dashed border-b-[1px] mb-5"></div>}
             </div>

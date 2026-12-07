@@ -60,6 +60,10 @@ const { remarkPluginFrontmatter } = await render(entry);
             <div>{remarkPluginFrontmatter.words} 字</div>
             <div>|</div>
             <div>{remarkPluginFrontmatter.minutes} 分钟</div>
+            <div class="flex gap-4" data-post-views-wrap>
+                <div>|</div>
+                <div data-post-views data-slug={entry.id}>—</div>
+            </div>
         </div>
 
     </div>

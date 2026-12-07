@@ -6,6 +6,7 @@ import SideBar from "@components/widget/SideBar.astro";
 import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
 import ImageWrapper from "../components/misc/ImageWrapper.astro";
+import PostViewsScript from "../components/misc/PostViewsScript.astro";
 import Announcement from "../components/widget/Announcement.astro";
 import TOC from "../components/widget/TOC.astro";
 import { siteConfig } from "../config";
@@ -240,4 +241,7 @@ const mainPanelTop = siteConfig.banner.enable
         }
     });
 </script>
+
+<!-- 文章阅读量填充（列表批量读取 / 详情页计数） -->
+<PostViewsScript />
 </Layout>

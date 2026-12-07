@@ -1,0 +1,102 @@
+<script>
+	function beijingDay() {
+		try {
+			return new Intl.DateTimeFormat("en-CA", {
+				timeZone: "Asia/Shanghai",
+			}).format(new Date());
+		} catch {
+			return new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
+		}
+	}
+
+	function hideViews(el: HTMLElement) {
+		el.closest("[data-post-views-wrap]")?.classList.add("hidden");
+	}
+
+	async function fillPostViews() {
+		const els = Array.from(
+			document.querySelectorAll<HTMLElement>("[data-post-views][data-slug]"),
+		);
+		if (els.length === 0) return;
+
+		let storage: Storage | null = null;
+		try {
+			storage = window.localStorage;
+		} catch {
+			// 隐私模式等场景，无法使用本地存储
+		}
+		const day = beijingDay();
+		const storageKey = (slug: string) => `bigfox-post-view:${slug}`;
+
+		const counterEl = els.find((el) => el.hasAttribute("data-count-view"));
+
+		// 文章详情页：只统计当前文章，每浏览器每天计 1 次
+		if (counterEl) {
+			const slug = counterEl.dataset.slug;
+			if (!slug) return;
+
+			let counted = true;
+			if (!import.meta.env.DEV && storage) {
+				try {
+					counted = storage.getItem(storageKey(slug)) === day;
+				} catch {
+					counted = true;
+				}
+			}
+
+			try {
+				const res = await fetch(
+					`/api/views.json?slug=${encodeURIComponent(slug)}`,
+					{
+						method: counted ? "GET" : "POST",
+						headers: counted ? undefined : { "x-visit-counter": "1" },
+						cache: "no-store",
+					},
+				);
+				if (!res.ok) throw new Error(String(res.status));
+				const data = await res.json();
+				if (typeof data.views !== "number") throw new Error("bad payload");
+				counterEl.textContent = `${data.views.toLocaleString("zh-CN")} 阅读`;
+				if (!counted && storage) {
+					try {
+						storage.setItem(storageKey(slug), day);
+					} catch {
+						// 写入失败不影响展示
+					}
+				}
+			} catch {
+				hideViews(counterEl);
+			}
+			return;
+		}
+
+		// 列表页：一次批量读取当前页所有文章的阅读量
+		const slugs = [
+			...new Set(
+				els.map((el) => el.dataset.slug).filter((s): s is string => !!s),
+			),
+		];
+		try {
+			const query = slugs.map((s) => encodeURIComponent(s)).join(",");
+			const res = await fetch(`/api/views.json?slugs=${query}`, {
+				cache: "no-store",
+			});
+			if (!res.ok) throw new Error(String(res.status));
+			const data = await res.json();
+			const views: Record<string, number> = data.views ?? {};
+			for (const el of els) {
+				const slug = el.dataset.slug;
+				const n = slug ? views[slug] : undefined;
+				if (typeof n === "number") {
+					el.textContent = `${n.toLocaleString("zh-CN")} 阅读`;
+				} else {
+					hideViews(el);
+				}
+			}
+		} catch {
+			for (const el of els) hideViews(el);
+		}
+	}
+
+	fillPostViews();
+</script>

@@ -15,6 +15,7 @@ interface Props {
 	tags?: string[];
 	words?: number;
 	minutes?: number;
+	countView?: boolean;
 }
 const {
 	published,
@@ -26,6 +27,7 @@ const {
 	tags = [],
 	words,
 	minutes,
+	countView = false,
 } = Astro.props;
 const className = Astro.props.class;
 
@@ -92,5 +94,20 @@ const categoryUrl = category
                 </div>
             )}
         </>
+    )}
+
+    <!-- page views（数字由 PostViewsScript 异步填充） -->
+    {slug && (
+        <div class="flex items-center" data-post-views-wrap>
+            <div class="meta-icon">
+                <Icon name="material-symbols:visibility-outline-rounded" class="text-xl"></Icon>
+            </div>
+            <span
+                class="text-50 text-sm font-medium"
+                data-post-views
+                data-slug={slug}
+                {...countView ? { "data-count-view": "1" } : {}}
+            >—</span>
+        </div>
     )}
 </div>
