@@ -1,0 +1,49 @@
+---
+import { getSortedPosts } from "@utils/content-utils";
+import { render } from "astro:content";
+import { Icon } from "astro-icon/components";
+import VisitCounter from "./VisitCounter.astro";
+
+/**
+ * 侧边栏「统计」模块
+ * 汇总文章数、总字数与今日/总访问（访问计数由 VisitCounter 提供）
+ */
+const posts = await getSortedPosts();
+const totalPosts = posts.length;
+let totalWords = 0;
+for (const post of posts) {
+	const { remarkPluginFrontmatter } = await render(post);
+	if (remarkPluginFrontmatter && remarkPluginFrontmatter.words) {
+		totalWords += remarkPluginFrontmatter.words;
+	}
+}
+---
+
+<div class="card-base p-3 border border-black/10 dark:border-white/10">
+	<div class="mb-1 flex items-center justify-between">
+		<span class="text-sm font-semibold text-black/80 dark:text-white/80">统计</span>
+	</div>
+
+	<!-- 全站文章与字数统计 -->
+	<div class="grid grid-cols-2 mt-3 pt-3 border-t border-neutral-300 dark:border-neutral-700">
+		<div class="text-center">
+			<div class="text-xs mb-1 flex items-center justify-center gap-1 text-neutral-600 dark:text-neutral-400">
+				<Icon name="material-symbols:article-outline" class="text-base"></Icon>
+				<span class="text-xs">文章数</span>
+			</div>
+			<div class="font-bold text-lg text-neutral-700 dark:text-neutral-300">{totalPosts}</div>
+		</div>
+		<div class="text-center border-l border-neutral-300 dark:border-neutral-700">
+			<div class="text-xs mb-1 flex items-center justify-center gap-1 text-neutral-600 dark:text-neutral-400">
+				<Icon name="material-symbols:format-list-numbered" class="text-base"></Icon>
+				<span class="text-xs">总字数</span>
+			</div>
+			<div class="font-bold text-lg text-neutral-700 dark:text-neutral-300">
+				{(totalWords / 10000).toFixed(1)}w
+			</div>
+		</div>
+	</div>
+
+	<!-- 今日/总访问统计（接口不可用时该行自行隐藏） -->
+	<VisitCounter></VisitCounter>
+</div>

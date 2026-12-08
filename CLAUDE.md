@@ -147,7 +147,7 @@ remark：math → reading-time → excerpt → GitHub admonitions → directives
   - 站点计数：`GET/POST /api/visit.json`（兼容旧路径 `/api/visit`），KV 键 `total` / `day:YYYY-MM-DD`。
   - 文章阅读量：`GET /api/views.json?slugs=a,b,c`（批量，≤20 个）或 `?slug=a`，POST `?slug=a` 计数 +1；KV 键 `post:<slug>`，slug 即 `entry.id`（如 `ai/intel-...`）。
   - 写请求都要求同源 + `x-visit-counter: 1` 头；客户端按「每浏览器每天每项一次」去重（localStorage，北京时间切日），其余情况只读。
-- **访问统计的展示**：侧栏站点的「今日/总访问」由 `src/components/widget/VisitCounter.astro` 提供，被 `Profile.astro` 引用，嵌在 Profile 卡片「文章数 / 总字数」下方；文章阅读量由 `PostMeta.astro`（详情页，传 `slug={entry.id}` + `countView`）和 `PostCard.astro`（列表，接在日期/字数/分钟之后）渲染占位元素，统由 `src/components/misc/PostViewsScript.astro` 填充（该脚本在 `MainGridLayout.astro` 中每页引入一次）。接口不可用时对应元素隐藏。
+- **访问统计的展示**：侧栏「统计」卡片（`src/components/widget/Stats.astro`，位于 AI 搜索卡片上方）汇总文章数、总字数与「今日/总访问」；其中访问计数由 `src/components/widget/VisitCounter.astro` 提供，嵌在 Stats 卡片「文章数 / 总字数」下方；文章阅读量由 `PostMeta.astro`（详情页，传 `slug={entry.id}` + `countView`）和 `PostCard.astro`（列表，接在日期/字数/分钟之后）渲染占位元素，统由 `src/components/misc/PostViewsScript.astro` 填充（该脚本在 `MainGridLayout.astro` 中每页引入一次）。接口不可用时对应元素隐藏。
 - `astro.config.mjs` 里有一个 dev-only 的 Vite 中间件，把 `/api/visit.json` 与 `/api/views.json` 只读代理到 `https://bigfox.me`，所以本地也能看到真实数字（dev 下客户端只 GET、不计数）。KV 免费版写限额 1000 次/天，且无原子自增，高并发可能少计。
 - **别把 `bigfoxme.bigfoxme.workers.dev` 当对外地址**：该后缀被 GFW **SNI 阻断**——实测同一 Cloudflare IP 换个 SNI 就立刻从「0.25 秒 RST」变 200，说明是看 TLS ClientHello 里的 `.workers.dev` 就发 RST。换 DNS / 写 hosts / 开 DoH **全都无效**（包到不了 HTTP 层）。它只是部署端点，国内读者打不开。另外账号子域根 `bigfoxme.workers.dev` 无 A 记录、挂不了 worker，地址格式固定为 `<worker名>.<账号子域>.workers.dev`，无法缩短。
 - **挂自定义域**：`PUT /accounts/{account_id}/workers/domains`（body 含 `zone_id` / `hostname` / `service` / `environment`）。若该 hostname 已有 A/CNAME 记录会冲突，**必须先删**（旧主机商迁移过来时尤其注意）。

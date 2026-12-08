@@ -1,20 +1,8 @@
 ---
-import { getSortedPosts } from "@utils/content-utils";
-import { render } from "astro:content";
 import { Icon } from "astro-icon/components";
 import { profileConfig, siteConfig } from "../../config";
-import VisitCounter from "./VisitCounter.astro";
 
 const config = profileConfig;
-const posts = await getSortedPosts();
-const totalPosts = posts.length;
-let totalWords = 0;
-for (const post of posts) {
-	const { remarkPluginFrontmatter } = await render(post);
-	if (remarkPluginFrontmatter && remarkPluginFrontmatter.words) {
-		totalWords += remarkPluginFrontmatter.words;
-	}
-}
 ---
 <div class="profile-glow-wrapper">
 <div class="card-base p-3 border border-black/10 dark:border-white/10 profile-card-enhanced">
@@ -42,29 +30,6 @@ for (const post of posts) {
                 </a>
             ))}
         </div>
-
-        <!-- 全站文章与字数统计 -->
-        <div class="grid grid-cols-2 mt-3 pt-3 border-t border-neutral-300 dark:border-neutral-700">
-            <div class="text-center">
-                <div class="text-xs mb-1 flex items-center justify-center gap-1 text-neutral-600 dark:text-neutral-400">
-                    <Icon name="material-symbols:article-outline" class="text-base"></Icon>
-                    <span class="text-xs">文章数</span>
-                </div>
-                <div class="font-bold text-lg text-neutral-700 dark:text-neutral-300">{totalPosts}</div>
-            </div>
-            <div class="text-center border-l border-neutral-300 dark:border-neutral-700">
-                <div class="text-xs mb-1 flex items-center justify-center gap-1 text-neutral-600 dark:text-neutral-400">
-                    <Icon name="material-symbols:format-list-numbered" class="text-base"></Icon>
-                    <span class="text-xs">总字数</span>
-                </div>
-                <div class="font-bold text-lg text-neutral-700 dark:text-neutral-300">
-                    {(totalWords / 10000).toFixed(1)}w
-                </div>
-            </div>
-        </div>
-
-        <!-- 今日/总访问统计 -->
-        <VisitCounter></VisitCounter>
     </div>
 </div>
 </div>
