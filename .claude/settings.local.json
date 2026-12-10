@@ -43,7 +43,10 @@
       "Bash(git fetch *)",
       "Bash(git rev-list *)",
       "Bash(/cmd/git.exe log *)",
-      "Bash(gh run *)"
+      "Bash(gh run *)",
+      "Bash(/cmd/git.exe remote *)",
+      "Bash(/cmd/git.exe fetch *)",
+      "Bash(/cmd/git.exe pull *)"
     ]
   }
 }
