@@ -10,24 +10,25 @@ pinned: false		# true=置顶
 image: 
 ---
 
-上一篇文章[《Ultra X7 358H 笔记本电脑，本地部署 Qwen4-35B-A3B，Q3 量化，256K 上下文，接入 DSH 后项目实际 21 tok/s》](#post:intel-ultra-x7-llm-qwen4-35b-a3b)中，
-使用的是 SYCL 作为 llama.cpp 的后端，如何换为 Vulkan，实际情况会如何？
+在之前的文章中，我在 Ultra X7 358H 笔记本电脑上部署了 Qwen3.6-35B-A3B 和 Qwen4-35B-A3B，使用的都是 SYCL 作为 llama.cpp 的后端，如果后端换为 Vulkan，实际情况会如何？
 
 ## 省时间，看核心结论
-- 使用 Vulkan 作为后端的预填充更快，但会吃掉更多的内存空间，导致上下文空间变窄。
-- 两者在本机硬件环境下，生成速度差不多，实际体验差别不大。 
+- 使用 Vulkan 作为后端的预填充比 SYCL 更快，但会吃掉更多的内存空间，导致留给上下文的空间变窄。
+- SYCL 和 Vulkan 在本机硬件环境下，生成速度差不多，实际体验差别不大。 
+- 我曾经想试试 Strata，但无奈目前  Strata 不支持我这个 GPU（Intel Arc B390 核显）。
+- 我也曾经想试试 Intel 官方的 OpenVINO，同样，目前 OpenVINO 未适配 Qwen3.6-35B-A3B 和 Qwen4-35B-A3B（官方适配的都是些更小的模型）。
 
-下面是 AI 的总结，使用 Deepseek Harness Desktop + Deepseek V4.1 Flash。
+下面是 AI 在本机的实测总结，使用 Deepseek Harness Desktop + Deepseek V4.1 Flash。
 
-## 后端对比：SYCL vs Vulkan（Intel Arc B390 核显）
+## 目的与结论
 
-> 目的：验证「Vulkan 后端预填充更快」这一经验在本机是否成立，两套模型都要不要切。
-> 机器：HONOR `JGC-N` / Core Ultra X7 358H / **Intel Arc B390** / 31.55 GiB 共享内存 / Windows 11 26200
-> 日期：2026-12-10
->
-> **结论：成立，但有一个决定性前提——Vulkan 上必须用 f16 KV，不能用 q8_0。**
-> 用 q8_0 时 Vulkan 长上下文预填充反而比 SYCL 慢 2.4 倍；换成 f16 后反超，长预填充快 2.2~2.3 倍。
-> 两套模型现已全部切到 Vulkan。
+> 目的：验证「Vulkan 后端预填充更快」这一经验在本机是否成立，两套模型都要不要切。  
+> 机器：HONOR `JGC-N` / Core Ultra X7 358H / **Intel Arc B390** / 31.55 GiB 共享内存 / Windows 11 26200  
+> 日期：2026-12-10  
+>  
+> **结论：成立，但有一个决定性前提——Vulkan 上必须用 f16 KV，不能用 q8_0。**  
+> 用 q8_0 时 Vulkan 长上下文预填充反而比 SYCL 慢 2.4 倍；换成 f16 后反超，长预填充快 2.2~2.3 倍。  
+> 两套模型现已全部切到 Vulkan。  
 
 
 ## 测试环境
@@ -165,5 +166,4 @@ DSH 侧 `contextWindow` 同步改为 131072。
    加载后第一个请求会因 engram 缺页严重掉速（Qwen4 见过 4.15 tok/s、甚至 0.10 tok/s）。
    本报告所有对比均在**预热后**测量，且至少两次取一致值。
 
-*本报告所有数字均为本机实测；原始日志见 `D:\AI_Tools\downloads\upgrade-2026\` 下的
-`bench_q36_*.log`、`q36vk*`、`q4vk*` 等文件。*
+*本报告所有数字均为本机实测
