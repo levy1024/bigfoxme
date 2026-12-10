@@ -1,5 +1,5 @@
 ---
-title: "Ultra X7 358H 笔记本电脑，本地部署 Qwen4-35B-A3B，Q3 量化，256K 上下文，接入 DeepSeek Harness 后项目实际 21 tok/s"
+title: "Ultra X7 358H 笔记本电脑，本地部署 Qwen4-35B-A3B，Q3 量化，256K 上下文，接入 DSH 后项目实际 21 tok/s"
 published: 2026-12-08
 tags:
 - LLM
@@ -14,15 +14,20 @@ image:
 
 在之前的一系列文章中，我在 Ultra X7 358H 笔记本电脑上本地部署了多个大模型，Qwen3.8-27B-UD-Q4_K_M、Qwen3.6-35B-A3B-UD-Q3_K_M 和 Qwen-Image-2.1-Turbo-Q4_K 等。
 
-作为 Qwen3.6-35B-A3B 的继任者，Qwen4-35B-A3B 在底层架构、上下文处理机制以及本地部署策略上发生了质的超越。
-
 作为一个大模型本地部署爱好者（算是吧，虽然机器配置不怎么样），一定是要来凑凑热闹的。
 
+## 先看实际项目结果
+接入 DeepSeek Harness 后项目实际 21 tok/s：
 
-> 目标：在**已升级到 oneAPI 2026.2** 的本机上，验证 Qwen4-35B-A3B 的 3-bit 量化能否落地。  
-> 机器：HONOR MagicBook `JGC-N` / Core Ultra X7 358H / **Intel Arc B390 核显** / **31.55 GiB 板载内存**  
-> 引擎：llama.cpp master（2026-12）+ oneAPI 2026.2 SYCL 构建  
-> 日期：2026-12-08  
+![ultra-x7-qwen4-35b-a3b](/images/posts/ultra-x7-qwen4-35b-a3b.png)
+
+
+下面是部署过程的 AI 总结，使用 Deepseek Harness Desktop + Deepseek V4.1 Flash。
+
+> 目标：在**已升级到 oneAPI 2026.2** 的本机上，验证 Qwen4-35B-A3B 的 3-bit 量化能否落地。    
+> 机器：HONOR MagicBook `JGC-N` / Core Ultra X7 358H / **Intel Arc B390 核显** / **31.55 GiB 板载内存**    
+> 引擎：llama.cpp master（2026-12）+ oneAPI 2026.2 SYCL 构建    
+> 日期：2026-12-08    
 >  
 > **结论：能用。UD-IQ3_XXS 可加载、可出词，上下文一路测到 256K；  
 > 基准生成 25.96 tok/s，接入 DeepSeek Harness 后项目实际 21 tok/s。  
@@ -41,6 +46,23 @@ image:
 | 生成速度 | 基准 **25.96 tok/s**（llama-bench tg128）／**项目实际 21 tok/s**（DSH 中实测） |
 | 提示处理 | **377.95 tok/s**（pp512） |
 | 内存余量 | ⚠️ 仅 250~400 MB，无并发空间 |
+
+
+## 核心架构与机制对比
+
+相比上一代 Qwen3.6-35B-A3B，Qwen4-35B-A3B 在**底层架构、上下文处理机制以及本地部署策略**上发生了质的跨越。
+
+虽然两者的主干参数规模（35B总参、3B激活）和专家几何形状（256选8+1）保持一致，但 Qwen4 引入了多项针对端侧和长上下文优化的新机制，实际是一次“换芯”级的升级。
+
+以下是两代模型的核心差异对比：
+
+| 核心维度 | Qwen3.6-35B-A3B (上一代) | Qwen4-35B-A3B (新一代) | 核心变化与优势 |
+| :--- | :--- | :--- | :--- |
+| **注意力机制** | 全注意力 (Full Attention) | **Qwen Sparse Attention (QSA)** | 引入轻量级索引器，每次仅挑选最相关的2048个Token计算，大幅降低长文本算力消耗。 |
+| **上下文窗口** | 262K (可扩展至1M) | **原生 1M (100万)** | 彻底解决长代码仓库或超长文档的显存爆炸问题。 |
+| **残差连接** | 单路残差 | **4路门控残差** | 拓宽了3B激活参数在跨层传递信息时的带宽，提升信息流转效率。 |
+| **外挂参数表** | 无 | **20B N-gram 嵌入表 (PLE)** | 新增1000万条词组查表，**不参与矩阵乘法**，可卸载至主机内存或SSD，用存储换取计算速度。 |
+| **多Token预测** | 无 | **1层 2B 预测头 (MTP)** | 原生支持投机解码，开启后生成速度提升约16%-22%，且能耗降低约31%。 |
 
 
 ## 版本选择过程
