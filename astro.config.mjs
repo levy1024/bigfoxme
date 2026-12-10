@@ -41,6 +41,11 @@ export default defineConfig({
 		host: true,
 	},
 	redirects: {
+		// 旧文改名为 -sycl-vs-vulkan-qwen38-27b，保留原 URL（三处同步：public/_redirects、edgeone.json）
+		"/posts/ai/intel-ultra-x7-llm-vulkan-sycl-compare": {
+			status: 301,
+			destination: "/posts/ai/intel-ultra-x7-llm-sycl-vs-vulkan-qwen38-27b/",
+		},
 		"/long": {
 			status: 302,
 			destination: "https://iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii.iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii.in/",

@@ -29,6 +29,11 @@
 			"source": "/tg",
 			"destination": "https://t.me/+_07DERp7k1ljYTc1",
 			"statusCode": 302
+		},
+		{
+			"source": "/posts/ai/intel-ultra-x7-llm-vulkan-sycl-compare",
+			"destination": "/posts/ai/intel-ultra-x7-llm-sycl-vs-vulkan-qwen38-27b/",
+			"statusCode": 301
 		}
 	]
 }
