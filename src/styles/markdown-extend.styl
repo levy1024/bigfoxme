@@ -74,6 +74,23 @@
   img
     border-radius: 0.75rem
 
+  // ![alt](src "描述") 渲染出的 figure：描述居中显示在图片下方
+  figure.md-figure
+    margin: 1.5rem 0
+    text-align: center
+
+    img
+      display: block
+      margin-left: auto
+      margin-right: auto
+
+    figcaption
+      margin-top: .5rem
+      font-size: .875rem
+      line-height: 1.5
+      color: var(--meta-divider)
+      text-align: center
+
   table
     width: 100%
     margin: 1rem 0

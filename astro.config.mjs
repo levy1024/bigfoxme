@@ -23,6 +23,7 @@ import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.m
 import { GithubCardComponent } from "./src/plugins/rehype-component-github-card.mjs";
 import { UrlCardComponent } from "./src/plugins/rehype-component-url-card.mjs";
 import rehypeImageFallback from "./src/plugins/rehype-image-fallback.mjs";
+import rehypeImageCaption from "./src/plugins/rehype-image-caption.mjs";
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkPostReference } from "./src/plugins/remark-post-reference.mjs";
@@ -187,6 +188,7 @@ export default defineConfig({
 			rehypeKatex,
 			rehypeSlug,
 			[rehypeImageFallback, imageFallbackConfig],
+			rehypeImageCaption,
 			[
 				rehypeComponents,
 				{

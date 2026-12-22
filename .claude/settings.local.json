@@ -46,7 +46,9 @@
       "Bash(gh run *)",
       "Bash(/cmd/git.exe remote *)",
       "Bash(/cmd/git.exe fetch *)",
-      "Bash(/cmd/git.exe pull *)"
+      "Bash(/cmd/git.exe pull *)",
+      "Bash(/cmd/git.exe --no-pager log --oneline -3)",
+      "Bash(git --no-pager log --oneline -3)"
     ]
   }
 }

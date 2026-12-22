@@ -45,6 +45,7 @@ pnpm del-space      # 删除文件名空格
 - 侧边栏 `CategoryList.astro` 从 posts 的 `category` 字段动态聚合，链接到 `/categories/{category}/`。
 - frontmatter 关键规则：`published` 用连字符 ISO 日期；`tags` 用 YAML 列表（现有文章一律块状换行 `- x`，内联 `[a, b]` 同样合法）；布尔值小写；`image` 可空（留空自动提取正文第一张图）；`draft: true` 在 `PROD` 下过滤。frontmatter 里可用内联注释（如 `draft: false # true=草稿`）。
 - `getSortedPosts()`（`src/utils/content-utils.ts`）是文章列表/详情/归档的通用入口：置顶在前，按 `published` 倒序，并回填 prev/next。
+- **图片描述（图注）**：Markdown 图片的 title 会作为居中图注显示在图片下方——`![alt](/images/xxx.jpg "图 1：描述")`。由 `src/plugins/rehype-image-caption.mjs` 把带 title 的 `<img>` 包成 `<figure class="md-figure"><img><figcaption>…</figcaption></figure>`（样式在 `markdown-extend.styl`）。不写 title 的图片保持原样；`title` 同时会从 `<img>` 上移除，避免悬停再弹原生提示。图文混排在同一段时插件会自动拆段。
 
 ### 文章间引用：`#post:` 插件
 
@@ -125,7 +126,7 @@ pnpm del-space      # 删除文件名空格
 
 ### Markdown 渲染管线（astro.config.mjs）
 
-remark：math → reading-time → excerpt → GitHub admonitions → directives → sectionize。rehype：katex → slug → image-fallback → 自定义组件（`:github`/`:url`/admonition 卡片）→ external links → autolink headings。
+remark：math → reading-time → excerpt → GitHub admonitions → directives → sectionize。rehype：katex → slug → image-fallback → image-caption → 自定义组件（`:github`/`:url`/admonition 卡片）→ external links → autolink headings。
 
 自定义插件在 `src/plugins/`（remark-*.mjs/js 和 rehype-component-*.mjs）。
 
