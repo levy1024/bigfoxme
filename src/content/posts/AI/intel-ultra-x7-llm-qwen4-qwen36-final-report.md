@@ -10,13 +10,11 @@ pinned: false		# true=置顶
 image: 
 ---
 
-> **机器**：HONOR `JGC-N`／Intel Core Ultra X7 358H（16 逻辑核心）／Intel Arc B390 核显（无独显）／31.55 GiB 共享物理内存／Windows 11 10.0.26300。
->
-> **日期**：2026-12-25。OpenVINO 性能数据采集于 2026-12-24 驱动恢复并真实重启后的最终有效环境；Vulkan 数据采集于 2026-12-09；Ollama 公开资料核对于 2026-12-25。
->
-> **证据等级**：OpenVINO 与 llama.cpp Vulkan 数字均为本机实测；本机没有安装 Ollama，也没有 Ollama 本体跑分，Ollama 部分是基于官方模型包/文档、公开 issue 与同机 Vulkan 实测代理做出的工程评估。
-文中的百分比用于判断方向和量级，不是严格同协议 A/B。
+## 先说结论
 
+针对 32G 内存的 Ultra X7 358H 笔记本电脑，本地运行大语言模型，当前最佳的选择是：OpenVINO + Qwen3.6-35B-A3B-int4-ov。
+
+以下是详细的部署环境、部署参数、对比测试结果和选型总结报告。
 
 ## 一、执行摘要与最终结论
 
