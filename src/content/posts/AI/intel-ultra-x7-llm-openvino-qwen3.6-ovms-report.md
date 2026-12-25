@@ -1,5 +1,5 @@
 ---
-title: "Ultra X7 358H 笔记本电脑，OpenVINO Qwen3.6-35B-A3B-int4-ov + OVMS 本机验证报告"
+title: "Ultra X7 358H 笔记本电脑，本地部署 Intel 官方量化模型 Qwen3.6-35B-A3B-int4-ov，短上下文 40-45 tok/s"
 published: 2026-12-23
 tags:
 - LLM
@@ -10,10 +10,9 @@ pinned: false		# true=置顶
 image: 
 ---
 
-
 ## 结论
 
-**成功。** 在 31.5 GB 内存的 Windows 机器上，OVMS + OpenVINO 后端成功加载并运行 Qwen3.6-35B-A3B-int4-ov，推理、流式、工具调用均正常。
+在 31.5 GB 内存的 Windows 机器上，OVMS + OpenVINO 后端成功加载并运行 Qwen3.6-35B-A3B-int4-ov，推理、流式、工具调用均正常。
 这与此前 GGUF 走 OpenVINO 后端崩溃的结果不同——**IR 格式 + OVMS 是可行路径**。
 
 该服务已同时接入 **WorkBuddy** 与 **DeepSeek Harness**（两个客户端都是直连 OpenAI 兼容端点，见下文相应小节）。
@@ -140,7 +139,3 @@ DSH 的 HMR 监听 profile patch（写入稳定 2 秒后触发重载），所以
 
 另有一个坑：从 DSH 的受限沙箱（workspace-write）里启动 OVMS 会失败——它在启动时会往模型目录回写 `graph.pbtxt`，报 `Unable to open file: ...\graph.pbtxt`。日常用 `start-ovms-qwen36.cmd` 或 `switch-model.cmd ovms` 从普通控制台启动即可。
 
-## 与 Qwen4 的对比
-
-Qwen4-35B-A3B-int4-ov 仍需 2027 nightly + OVMS weekly，且 INT4 IR 约 40 GB，本机内存不足，不建议尝试。
-本方案（Qwen3.6）是当前本机唯一可落地的 OpenVINO 35B 路径。
